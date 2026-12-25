@@ -38,9 +38,8 @@ async function main(): Promise<void> {
   // Bare `ordewell` opens the TUI — it is the product's front door, not a usage
   // error. Pipes and scripts still get help, since the TUI needs a real
   // terminal and would otherwise exit 1 on `ordewell | less`.
-  // `ordewell --workspace x` / `ordewell --port N` are the TUI options the help
-  // lists under a bare `ordewell`, so a leading TUI flag still means the TUI.
-  if (TUI_FLAGS.has(argv[0] ?? '')) argv.unshift('tui');
+  // A leading TUI option implies "tui" in both --name value and --name=value forms.
+  if (TUI_FLAGS.has(argv[0]?.split('=', 1)[0] ?? '')) argv.unshift('tui');
   const command = argv[0] ?? (process.stdin.isTTY ? 'tui' : '--help');
   if (command === '--help' || command === '-h') {
     printHelp();

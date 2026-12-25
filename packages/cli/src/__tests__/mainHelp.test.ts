@@ -142,6 +142,20 @@ describe('ordewell <command> --help', () => {
 });
 
 describe('the top level', () => {
+  it.each(['--workspace=./a=b', '--port=4242', '--ssh=user@host'])('%s opens the TUI with the original argument', async (arg) => {
+    await ordewell(arg);
+
+    expect(hoisted.handlers.get('tui')).toHaveBeenCalledWith([arg]);
+    expect(hoisted.versionCheck).not.toHaveBeenCalled();
+  });
+
+  it('does not treat a longer option name as a TUI option', async () => {
+    await ordewell('--workspace-extra=here');
+
+    expect(err.join('\n')).toContain('Unknown command: --workspace-extra=here');
+    expect(calls()).toEqual([]);
+  });
+
   it.each(['--help', '-h'])('%s prints the global help', async (flag) => {
     await ordewell(flag);
 
